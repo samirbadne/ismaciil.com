@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic E-Commerce Tracker</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f7f6; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: #2c3e50; }
+        
+        .input-group { display: flex; gap: 10px; margin-bottom: 30px; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+        input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 5px; outline: none; }
+        button { padding: 12px 20px; background: #1a73e8; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1557b0; }
+
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: #fff; border: 1px solid #eee; padding: 15px; border-radius: 8px; }
+        h3 { margin-top: 0; font-size: 16px; color: #1a73e8; text-transform: uppercase; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; font-size: 14px; }
+        
+        .total-section { grid-column: span 2; background: #2c3e50; color: white; text-align: center; padding: 20px; border-radius: 8px; font-size: 22px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Maamulka Alaabta 🛒</h1>
+
+        <div class="input-group">
+            <input type="text" id="pName" placeholder="Magaca badeecada...">
+            <input type="number" id="pPrice" placeholder="Qiimaha ($)">
+            <button onclick="addProduct()">Ku dar Liiska</button>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h3>1. Filter (Ka qaalisan $50)</h3>
+                <div id="filterResult"></div>
+            </div>
+
+            <div class="card">
+                <h3>2. Map (Dhimis 10% ah)</h3>
+                <div id="mapResult"></div>
+            </div>
+
+            <div class="total-section" id="totalResult">
+                Wadarta Guud: $0.00
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+
+        function addProduct() {
+            const nameInput = document.getElementById('pName');
+            const priceInput = document.getElementById('pPrice');
+
+            if (nameInput.value === "" || priceInput.value === "") return;
+
+            const newProduct = {
+                name: nameInput.value,
+                price: parseFloat(priceInput.value)
+            };
+
+            products.push(newProduct);
+            updateDashboard();
+
+            nameInput.value = "";
+            priceInput.value = "";
+            nameInput.focus();
+        }
+
+        function updateDashboard() {
+            const expensiveOnes = products.filter(p => p.price > 50);
+
+            const discountedOnes = expensiveOnes.map(p => ({
+                ...p,
+                salePrice: p.price * 0.9
+            }));
+
+            const total = discountedOnes.reduce((acc, p) => acc + p.salePrice, 0);
+
+            document.getElementById('filterResult').innerHTML = `
+                <ul>${expensiveOnes.map(p => <li>${p.name}: $${p.price}</li>).join('')}</ul>
+            `;
+
+            document.getElementById('mapResult').innerHTML = `
+                <table>
+                    ${discountedOnes.map(p => `
+                        <tr>
+                            <td>${p.name}</td>
+                            <td><del>$${p.price}</del></td>
+                            <td style="color:green"><b>$${p.salePrice.toFixed(2)}</b></td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+
+            document.getElementById('totalResult').innerHTML = Wadarta Guud: $${total.toFixed(2)};
+        }
+    </script>
+</body>
+</html>
